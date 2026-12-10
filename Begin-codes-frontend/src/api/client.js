@@ -8,7 +8,7 @@ function stripTrailingSlash(s) {
   return str.endsWith('/') ? str.slice(0, -1) : str;
 }
 
-export const BASE_URL = stripTrailingSlash(import.meta.env._API_BASE_URL || 'http://localhost:8080');
+export const BASE_URL = stripTrailingSlash(import.meta.env.API_BASE_URL || 'http://localhost:8080');
 
 function safeGet(key) {
   try {
