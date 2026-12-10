@@ -1,14 +1,19 @@
 package com.begincode.backend.service;
 
-import java.util.Optional;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.begincode.backend.dto.LoginResponse;
+import com.begincode.backend.security.JwtService;
 import com.begincode.backend.dto.UserLoginRequest;
 import com.begincode.backend.dto.UserRegisterRequest;
 import com.begincode.backend.repository.UserRepository;
 import com.begincode.backend.entity.User;
+import com.begincode.backend.dto.UserResponse;
+
 
 @Service
 public class UserService {
@@ -16,20 +21,25 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    public String login(UserLoginRequest request){
-        
-        Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
+    @Autowired
+    private  PasswordEncoder passwordEncoder;
 
-        if (optionalUser.isEmpty()) {
-            throw new RuntimeException("User not found");
+    @Autowired
+    private JwtService jwtService;
+
+    public LoginResponse login(UserLoginRequest request){
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+
+        if(!passwordEncoder.matches(request.getPassword(), user.getPassword())){
+            throw new RuntimeException("Invalid email or password");
         }
-        User user = optionalUser.get();
 
-        if(!user.getPassword().equals(request.getPassword())){
-            throw new RuntimeException("Invalid Password");
-        }
+        String token = jwtService.generateToken(user);
 
-        return "Login Successful";
+        return new LoginResponse(token, user.getId(), user.getUsername(),
+        user.getEmail(), user.getSolvedProblems(), user.getRole().name());
     }
 
 
@@ -47,12 +57,40 @@ public class UserService {
 
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         userRepository.save(user);
 
 
     }
 
+    public List<UserResponse> getAllUsers(){
+        return userRepository.findAll().stream().map(UserResponse::from).toList();
+    }
+
+    public UserResponse getUser(Long id){
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+        return UserResponse.from(user);
+    }
+
+    public void createUser(UserRegisterRequest request){
+
+        User user = new User();
+
+        user.setUsername(request.getUsername());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        user.setSolvedProblems(0);
+
+        userRepository.save(user);
+    }
+
+    public UserResponse getByEmail(String email){
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+        return UserResponse.from(user);
+    }
 
 }
