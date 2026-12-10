@@ -7,7 +7,7 @@ function stripTrailingSlash(s) {
   return s.endsWith('/') ? s.slice(0, -1) : s;
 }
 
-export const BASE_URL = stripTrailingSlash(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080');
+export const BASE_URL = stripTrailingSlash(import.meta.env.API_BASE_URL);
 
 function safeGet(key) {
   try {
