@@ -4,10 +4,11 @@ const TOKEN_KEY = 'begincode.token';
 const USER_KEY = 'begincode.user';
 
 function stripTrailingSlash(s) {
-  return s.endsWith('/') ? s.slice(0, -1) : s;
+  const str = String(s || '');
+  return str.endsWith('/') ? str.slice(0, -1) : str;
 }
 
-export const BASE_URL = stripTrailingSlash(import.meta.env.API_BASE_URL);
+export const BASE_URL = stripTrailingSlash(import.meta.env._API_BASE_URL || 'http://localhost:8080');
 
 function safeGet(key) {
   try {
